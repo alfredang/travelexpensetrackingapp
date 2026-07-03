@@ -1,0 +1,11 @@
+build/
+.env
+*.p8
+.DS_Store
+TravelExpense.xcodeproj/xcuserdata/
+.playwright-mcp/
+.claude/skills/ios-auto-release/org-credentials.env
+*.mobileprovision
+appstore-screenshots/.DS_Store
+__pycache__/
+*.pyc

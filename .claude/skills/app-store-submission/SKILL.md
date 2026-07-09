@@ -178,6 +178,39 @@ review the Development→Production diff and **Deploy**.
   Regenerate per script run; don't cache.
 - **Empty draft review submissions** created during testing can't be deleted via API (403).
   Ignore them or remove in the UI.
+- **An approved app showing "Removed from App Store"** usually has NO `appAvailabilities`
+  record, not a bad version state. Check `GET /v2/appAvailabilities/{appId}` — a 404 there
+  while the version is `READY_FOR_SALE` means zero territories, so nothing is on sale. There
+  is nothing left to "submit"; create the availability record (below) and it goes live.
+
+## Territory availability (all countries) — the v2 inline-create shape
+
+`POST /v2/appAvailabilities`. The payload is fussy in two ways that each return a 409:
+`territoryAvailabilities` must be **inline-created** in an `included` array (referencing bare
+territory codes gives `ENTITY_ERROR.RELATIONSHIP.INVALID`), and each included id must be a
+**local id** `"${AFG}"`, not `"AFG"` (else `ENTITY_ERROR.INCLUDED.INVALID_ID`).
+
+```python
+terrs = [t["id"] for t in jget("GET", "/v1/territories?limit=200")[1]["data"]]  # 175 today
+lid = lambda t: "${%s}" % t
+body = {
+  "data": {"type": "appAvailabilities",
+    "attributes": {"availableInNewTerritories": True},   # auto-include future territories
+    "relationships": {
+      "app": {"data": {"type": "apps", "id": aid}},
+      "territoryAvailabilities": {"data": [{"type": "territoryAvailabilities", "id": lid(t)} for t in terrs]}}},
+  "included": [{"type": "territoryAvailabilities", "id": lid(t),
+                "attributes": {"available": True},
+                "relationships": {"territory": {"data": {"type": "territories", "id": t}}}} for t in terrs]}
+call("POST", "/v2/appAvailabilities", body)   # 201
+```
+
+- The app needs an **`appPriceSchedule`** (even for free apps) or it can't be available;
+  check `GET /v1/apps/{id}/appPriceSchedule`.
+- The 201 response echoes `territoryAvailabilities: []` — that's a response-shaping quirk, not
+  a failure. Verify with `GET /v2/appAvailabilities/{appId}/territoryAvailabilities?limit=200`.
+- Setting availability on an already-approved (`READY_FOR_SALE`) version needs **no new review
+  submission**. Store propagation is ~24h.
 
 ## Screenshot display types (common)
 

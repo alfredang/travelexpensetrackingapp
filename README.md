@@ -6,10 +6,17 @@ parsed on-device, worded nicely, converted to your home currency with live rates
 the place you bought it, and stored in your personal iCloud. A built-in **itinerary planner**
 puts your trip stops on an Apple Maps view with one-tap directions.
 
-![App Store](https://img.shields.io/badge/App%20Store-Waiting%20for%20Review-0D96F6?logo=apple&logoColor=white)
+## Download
 
-> **Tertiary Travel Expense** 1.0 is submitted to the App Store (waiting for review) as a
-> universal iPhone + iPad app.
+<a href="https://apps.apple.com/us/app/tertiary-travel-expense/id6786986762">
+  <img src="https://developer.apple.com/assets/elements/badges/download-on-the-app-store.svg" alt="Download Tertiary Travel Expense on the App Store" height="60">
+</a>
+
+[![App Store](https://img.shields.io/badge/App%20Store-Available-0D96F6?logo=apple&logoColor=white)](https://apps.apple.com/us/app/tertiary-travel-expense/id6786986762)
+[![Version](https://img.shields.io/badge/version-1.0-blue)](https://apps.apple.com/us/app/tertiary-travel-expense/id6786986762)
+
+> **Tertiary Travel Expense** 1.0 is **live on the App Store** in all 175 territories, as a
+> universal iPhone + iPad app. Free, no account, no ads, no tracking.
 
 ![Travel Expense — assistant chat](appstore-screenshots/1-assistant.png)
 
@@ -94,11 +101,15 @@ No account, no ads, no tracking. `PrivacyInfo.xcprivacy` declares **no data coll
 
 ## Release
 
+Shipping on the App Store as **1.0**, available in all 175 territories.
+
 - `scripts/asc_provision.py` — registers the bundle ID, capabilities, and mints the
   "TravelExpense App Store" provisioning profile via the App Store Connect API.
 - `.claude/skills/ios-auto-release/scripts/upload_binary.sh` — archive → export → upload
   (manual signing, ASC API key). See `STORE_LISTING.md` for the listing copy and the
   submission checklist.
+- `.claude/skills/app-store-submission/SKILL.md` — the API-first submission workflow,
+  including the `POST /v2/appAvailabilities` payload used to open the app to every territory.
 
 ## Acknowledgements
 
